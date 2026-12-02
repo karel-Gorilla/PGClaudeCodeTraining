@@ -1,0 +1,8 @@
+{
+  "name": "buildwatchdemo-skills",
+  "description": "Team skills: branch-review, diagnosing-bugs, grill-with-docs, improve-codebase-architecture and wayfinder.",
+  "version": "1.0.0",
+  "author": {
+    "name": "BuildWatch"
+  }
+}

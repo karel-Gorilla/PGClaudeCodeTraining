@@ -1,0 +1,16 @@
+{
+  "name": "buildwatchdemo",
+  "owner": {
+    "name": "BuildWatch"
+  },
+  "metadata": {
+    "description": "Shared Claude Code plugins for the BuildWatch team."
+  },
+  "plugins": [
+    {
+      "name": "buildwatchdemo-skills",
+      "source": "./plugins/buildwatchdemo-skills",
+      "description": "Team skills: branch-review, diagnosing-bugs, grill-with-docs, improve-codebase-architecture and wayfinder."
+    }
+  ]
+}

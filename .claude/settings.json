@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "buildwatchdemo": {
+      "source": {
+        "source": "directory",
+        "path": "./BuildWatchDemoPlugin"
+      }
+    }
+  }
+}

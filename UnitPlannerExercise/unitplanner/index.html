@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnitPlanner</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #dde3ea;
+      --accent: #1f6feb;
+      --accent-dark: #1858c0;
+      --row-alt: #f9fafb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    header {
+      background: #102a43;
+      color: #ffffff;
+      padding: 20px 32px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: #bcccdc;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 32px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 17px;
+    }
+
+    .stats {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 16px;
+    }
+
+    .stat {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 20px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--row-alt);
+    }
+
+    /* Dikkere lijn boven de eerste inzet van elke unit */
+    tr.first-of-unit td {
+      border-top: 2px solid var(--border);
+    }
+
+    .unit-badge {
+      display: inline-block;
+      background: #e6f0ff;
+      color: var(--accent-dark);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    form label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    form select,
+    form input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 15px;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--accent-dark);
+    }
+
+    #message {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #1e7b34;
+      min-height: 20px;
+    }
+
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      .stats {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>UnitPlanner</h1>
+    <p>Planning van mobiele camera-units op bouwplaatsen</p>
+  </header>
+
+  <main>
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-value" id="stat-units">0</div>
+        <div class="stat-label">Camera-units</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-bookings">0</div>
+        <div class="stat-label">Geplande inzetten</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-sites">0</div>
+        <div class="stat-label">Bouwplaatsen</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Overzicht inzetten per unit</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Unit</th>
+            <th>Bouwplaats</th>
+            <th>Startdatum</th>
+            <th>Einddatum</th>
+          </tr>
+        </thead>
+        <tbody id="booking-rows"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Nieuwe inzet plannen</h2>
+      <form id="booking-form">
+        <label for="unit">Unit</label>
+        <select id="unit"></select>
+
+        <label for="site">Bouwplaats</label>
+        <select id="site"></select>
+
+        <label for="start">Startdatum</label>
+        <input type="date" id="start">
+
+        <label for="end">Einddatum</label>
+        <input type="date" id="end">
+
+        <button type="submit">Inzet opslaan</button>
+        <div id="message"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // ------------------------------------------------------------
+    // Vaste gegevens: de camera-units en de bouwplaatsen
+    // ------------------------------------------------------------
+    const units = ["CT-01", "CT-02", "CT-03", "CT-04", "CT-05", "CT-06", "CT-07", "CT-08"];
+
+    const sites = [
+      "Rotterdam Kop van Zuid",
+      "Utrecht Leidsche Rijn",
+      "Amsterdam Zuidas",
+      "Eindhoven Strijp-S",
+      "Den Haag Binckhorst"
+    ];
+
+    // ------------------------------------------------------------
+    // Voorbeelddata: alle geplande inzetten
+    // Datums staan als tekst in het formaat JJJJ-MM-DD.
+    // Er is geen database: nieuwe inzetten worden alleen aan deze
+    // lijst toegevoegd en zijn weg zodra je de pagina ververst.
+    // ------------------------------------------------------------
+    const bookings = [
+      { id: 1,  unit: "CT-01", site: "Rotterdam Kop van Zuid", start: "2027-02-01", end: "2027-02-26" },
+      { id: 2,  unit: "CT-01", site: "Amsterdam Zuidas",       start: "2027-03-08", end: "2027-04-09" },
+      { id: 3,  unit: "CT-02", site: "Utrecht Leidsche Rijn",  start: "2027-02-08", end: "2027-03-19" },
+      { id: 4,  unit: "CT-02", site: "Den Haag Binckhorst",    start: "2027-03-29", end: "2027-04-30" },
+      { id: 5,  unit: "CT-03", site: "Eindhoven Strijp-S",     start: "2027-02-15", end: "2027-04-02" },
+      { id: 6,  unit: "CT-04", site: "Utrecht Leidsche Rijn",  start: "2027-02-22", end: "2027-03-11" },
+      { id: 7,  unit: "CT-04", site: "Rotterdam Kop van Zuid", start: "2027-03-10", end: "2027-03-14" },
+      { id: 8,  unit: "CT-04", site: "Den Haag Binckhorst",    start: "2027-03-22", end: "2027-04-16" },
+      { id: 9,  unit: "CT-05", site: "Amsterdam Zuidas",       start: "2027-02-01", end: "2027-03-05" },
+      { id: 10, unit: "CT-05", site: "Eindhoven Strijp-S",     start: "2027-03-22", end: "2027-04-23" },
+      { id: 11, unit: "CT-06", site: "Den Haag Binckhorst",    start: "2027-02-08", end: "2027-03-12" },
+      { id: 12, unit: "CT-06", site: "Rotterdam Kop van Zuid", start: "2027-03-15", end: "2027-04-23" },
+      { id: 13, unit: "CT-07", site: "Amsterdam Zuidas",       start: "2027-02-15", end: "2027-03-05" },
+      { id: 14, unit: "CT-07", site: "Utrecht Leidsche Rijn",  start: "2027-03-22", end: "2027-04-30" },
+      { id: 15, unit: "CT-08", site: "Eindhoven Strijp-S",     start: "2027-02-01", end: "2027-02-19" },
+      { id: 16, unit: "CT-08", site: "Rotterdam Kop van Zuid", start: "2027-03-01", end: "2027-03-26" }
+    ];
+
+    let nextId = bookings.length + 1;
+
+    // ------------------------------------------------------------
+    // Hulpfunctie: "2027-03-10" tonen als "10 mrt 2027"
+    // ------------------------------------------------------------
+    function formatDate(isoDate) {
+      if (!isoDate) {
+        return "—";
+      }
+      const parts = isoDate.split("-");
+      const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return date.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    // ------------------------------------------------------------
+    // Overzicht tekenen: sorteer op unit, daarna op startdatum
+    // ------------------------------------------------------------
+    function renderTable() {
+      const sorted = [...bookings].sort(function (a, b) {
+        if (a.unit !== b.unit) {
+          return a.unit.localeCompare(b.unit);
+        }
+        return a.start.localeCompare(b.start);
+      });
+
+      const tbody = document.getElementById("booking-rows");
+      tbody.innerHTML = "";
+
+      let previousUnit = null;
+
+      for (const booking of sorted) {
+        const row = document.createElement("tr");
+
+        if (booking.unit !== previousUnit) {
+          row.classList.add("first-of-unit");
+        }
+        previousUnit = booking.unit;
+
+        row.innerHTML = `
+          <td><span class="unit-badge">${booking.unit}</span></td>
+          <td>${booking.site}</td>
+          <td>${formatDate(booking.start)}</td>
+          <td>${formatDate(booking.end)}</td>
+        `;
+        tbody.appendChild(row);
+      }
+    }
+
+    // ------------------------------------------------------------
+    // Tellers bovenaan de pagina bijwerken
+    // ------------------------------------------------------------
+    function renderStats() {
+      document.getElementById("stat-units").textContent = units.length;
+      document.getElementById("stat-bookings").textContent = bookings.length;
+      document.getElementById("stat-sites").textContent = sites.length;
+    }
+
+    // ------------------------------------------------------------
+    // Keuzelijsten in het formulier vullen
+    // ------------------------------------------------------------
+    function fillSelect(selectId, options) {
+      const select = document.getElementById(selectId);
+      for (const option of options) {
+        const element = document.createElement("option");
+        element.value = option;
+        element.textContent = option;
+        select.appendChild(element);
+      }
+    }
+
+    // ------------------------------------------------------------
+    // Nieuwe inzet opslaan
+    // ------------------------------------------------------------
+    function handleSubmit(event) {
+      event.preventDefault();
+
+      const newBooking = {
+        id: nextId,
+        unit: document.getElementById("unit").value,
+        site: document.getElementById("site").value,
+        start: document.getElementById("start").value,
+        end: document.getElementById("end").value
+      };
+
+      bookings.push(newBooking);
+      nextId = nextId + 1;
+
+      renderTable();
+      renderStats();
+
+      document.getElementById("booking-form").reset();
+      document.getElementById("message").textContent =
+        "Inzet opgeslagen: " + newBooking.unit + " op " + newBooking.site + ".";
+    }
+
+    // ------------------------------------------------------------
+    // Start van de app
+    // ------------------------------------------------------------
+    fillSelect("unit", units);
+    fillSelect("site", sites);
+    document.getElementById("booking-form").addEventListener("submit", handleSubmit);
+    renderTable();
+    renderStats();
+  </script>
+
+</body>
+</html>

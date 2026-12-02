@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "buildwatchdemo-skills",
-      "source": "./plugins/buildwatchdemo-skills",
+      "source": "./BuildWatchDemoPlugin/plugins/buildwatchdemo-skills",
       "description": "Team skills: branch-review, diagnosing-bugs, grill-with-docs, improve-codebase-architecture and wayfinder."
     }
   ]
